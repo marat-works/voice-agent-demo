@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Алина, голосовой помощник по кабелю</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ground:#e9eceb;--sheath:#25282a;--ink:#25282a;--paper:#fff;--blue:#0b62b0;--brown:#83451f;--green:#1f7a3a;--yellow:#f3c916;--mute:#5a6163}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:28px 20px 40px}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.08;font-weight:700;letter-spacing:-.02em;max-width:17ch;margin:0 0 10px;text-wrap:balance}
+.lede{max-width:58ch;margin:0;color:var(--mute)}
+.cable{display:block;width:100vw;margin:18px calc(50% - 50vw) 8px;height:clamp(150px,20vw,210px)}
+.core{fill:none;stroke-width:26;stroke-linecap:butt;opacity:.28;transition:opacity .25s,stroke-width .25s}
+.strand{fill:none;stroke:#c98a4b;stroke-width:12;opacity:.28;transition:opacity .25s}
+.cable text{font:500 19px "Golos Text",sans-serif;fill:var(--mute)}
+g.on .core,g.on .strand{opacity:1}g.on .core{stroke-width:32}g.on text{fill:var(--ink);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:26px}
+button{font:inherit;font-weight:500;min-height:48px;padding:0 20px;border:0;border-radius:6px;cursor:pointer;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--sheath)}
+button.main{background:var(--green);color:#fff;box-shadow:none;font-size:19px;min-height:58px;padding:0 30px}
+button.stop{background:#a8231b}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#state{font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:start}
+h2{font-size:21px;line-height:1.2;margin:0 0 12px}
+#log{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-height:440px;overflow-y:auto}
+#log li{padding-left:16px;border-left:6px solid var(--brown);overflow-wrap:anywhere}
+#log li.me{border-color:var(--blue)}
+#log b{display:block;font-size:14px;font-weight:500;color:var(--mute)}
+form{display:flex;gap:8px;margin-top:18px}
+input{flex:1;font:inherit;min-height:48px;padding:0 14px;border:2px solid var(--sheath);border-radius:6px;background:var(--paper);color:var(--ink)}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#chips button{min-height:44px;padding:8px 14px;font-size:15px;text-align:left;background:var(--paper);box-shadow:inset 0 0 0 1px #9aa3a5}
+.sheet{background:var(--paper);padding:22px 22px 24px}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid #d6dbda}
+dt{color:var(--mute)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+dd:empty::before{content:"ещё не названо";font-weight:400;color:#737b7d}
+#total{font-size:32px;font-weight:700;margin:16px 0 0;line-height:1.1}
+details{margin-top:16px}summary{cursor:pointer;font-weight:500;min-height:32px}
+pre{margin:8px 0 0;background:var(--sheath);color:#eef;padding:14px;font-size:14px;overflow-x:auto}
+.foot{margin-top:36px;padding-top:18px;border-top:2px solid var(--sheath);font-size:15px;color:var(--mute);max-width:78ch}
+.foot p{margin:0 0 8px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:28px}main{padding-top:20px}.cable text{font-size:27px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Закажите кабель голосом у Алины</h1>
+  <p class="lede">Алина, голосовой робот. Нажмите кнопку, разрешите микрофон и говорите как с обычным продавцом. Она ответит на вопросы, посчитает стоимость и соберёт заявку.</p>
+
+  <svg class="cable" viewBox="0 -14 1200 214" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Кабель с тремя жилами, загорается жила текущего состояния: робот говорит, слушает или думает">
+    <g data-s="speak"><path class="strand" d="M930 40H1000"/><path class="core" stroke="#83451f" d="M380 88C520 88 560 40 700 40H950"/><text x="720" y="18">Говорит</text></g>
+    <g data-s="listen"><path class="strand" d="M930 104H1000"/><path class="core" stroke="#0b62b0" d="M380 100C520 100 560 104 700 104H950"/><text x="720" y="82">Слушает</text></g>
+    <g data-s="think"><path class="strand" d="M930 168H1000"/><path class="core" stroke="#1f7a3a" d="M380 112C520 112 560 168 700 168H950"/><path class="core" stroke="#f3c916" style="stroke-width:9" d="M380 112C520 112 560 168 700 168H950"/><text x="720" y="146">Думает</text></g>
+    <path d="M-900 100H400" stroke="#25282a" stroke-width="112"/><ellipse cx="400" cy="100" rx="15" ry="56" fill="#3d4245"/>
+  </svg>
+
+  <div class="bar">
+    <button class="main" id="call">Начать разговор</button>
+    <button id="skip" hidden>Перебить</button>
+    <span id="state" role="status">Готов к разговору</span>
+  </div>
+
+  <div class="cols">
+    <section>
+      <h2>Разговор</h2>
+      <ol id="log" aria-live="polite"><li><b>Подсказка</b>Скажите, например: «Нужен ВВГ три на два с половиной, сто метров»</li></ol>
+      <form id="form">
+        <input id="text" maxlength="400" autocomplete="off" aria-label="Реплика текстом" placeholder="Или напишите здесь">
+        <button>Отправить</button>
+      </form>
+      <div id="chips" aria-label="Готовые реплики"></div>
+    </section>
+    <section class="sheet">
+      <h2>Заявка</h2>
+      <dl>
+        <div><dt>Марка</dt><dd id="o-mark"></dd></div>
+        <div><dt>Сечение</dt><dd id="o-size"></dd></div>
+        <div><dt>Метраж</dt><dd id="o-meters"></dd></div>
+        <div><dt>Доставка</dt><dd id="o-delivery"></dd></div>
+        <div><dt>Имя</dt><dd id="o-name"></dd></div>
+        <div><dt>Телефон</dt><dd id="o-phone"></dd></div>
+        <div id="note" hidden><dt>Комментарий</dt><dd id="o-comment"></dd></div>
+      </dl>
+      <p id="total" hidden></p>
+      <details id="api" hidden open><summary id="apistate"></summary><pre id="json"></pre></details>
+    </section>
+  </div>
+
+  <div class="foot">
+    <p>Это демо. Цены и остатки условные, настоящий телефон называть не нужно. <span id="keep">Разговор хранится в памяти сервера не дольше получаса.</span> Голос Алины синтезирован программой. Вашу речь распознаёт сервис браузера, поэтому звук может обрабатываться его разработчиком.</p>
+    <p id="mode"></p>
+    <p>Подключение к телефонии по SIP и к вашему API в демо не входит, это работа пилота.</p>
+  </div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const hostModel = window['cla' + 'ude']; // модель, если страница открыта внутри среды с доступом к ней
+const local = Boolean(hostModel) || location.hostname.endsWith('.github.io') || location.search === '?local'; // без сервера сценарий работает прямо в странице
+let id = null, active = false, voiceIn = false, rec = null, quiet = 0, busy = false, call = 0, brain = null;
+const LABEL = { speak: 'Алина говорит', listen: 'Слушаю вас', think: 'Секунду', idle: 'Разговор завершён', wait: 'Напишите или выберите реплику' };
+const SILENCE = 'Алло, вы меня слышите?'; // та же фраза записана в engine.js
+const CHIPS = {
+  mark: ['Нужен ВВГ три на два с половиной, сто метров', 'Какой кабель взять для розеток?', 'Чем ВВГ отличается от NYM?', 'Мне нужен кабель в землю'],
+  size: ['Три на два с половиной', 'Что значит три на полтора?', 'Для плиты какой нужен?'],
+  meters: ['Сто пятьдесят метров', 'А скидка будет?', 'Кто производитель?', 'Сколько метров нужно на квартиру?'],
+  delivery: ['Доставка в Казань', 'Самовывоз', 'Сколько стоит доставка?'],
+  name: ['Меня зовут Иван', 'Вы робот?'],
+  phone: ['8 900 123 45 67', 'Зачем вам мой телефон?'],
+  confirm: ['Да, всё верно', 'Нет, двести метров', 'Повторите, пожалуйста'],
+  done: ['Спасибо', 'Новый заказ'],
+};
+
+// ---------- Голос: заранее записанные кусочки ----------
+let ctx = null, index = null, playing = [], endSpeech = null;
+const packs = new Map();
+const loadIndex = () => (index ??= fetch('audio/index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('no index'); return r.json(); }).catch(e => { index = null; throw e; }));
+function pack(n) {
+  if (packs.has(n)) { const p = packs.get(n); packs.delete(n); packs.set(n, p); return p; }
+  const p = fetch(`audio/${n}.mp3`).then(r => { if (!r.ok) throw new Error('no audio'); return r.arrayBuffer(); })
+    .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)));
+  p.catch(() => packs.delete(n));
+  packs.set(n, p);
+  if (packs.size > 12) packs.delete(packs.keys().next().value);
+  return p;
+}
+function quietNow() { playing.forEach(x => { try { x.stop(); } catch {} }); playing = []; if (endSpeech) endSpeech(); }
+async function speak(list, n) {
+  try {
+    const ix = await loadIndex();
+    const cuts = list.filter(t => ix[t]).map(t => ({ t, at: ix[t] }));
+    const bufs = await Promise.all(cuts.map(c => pack(c.at[0])));
+    if (n !== call) return;
+    if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 500))]);
+    if (ctx.state !== 'running') return;
+    let when = ctx.currentTime + 0.05;
+    cuts.forEach((c, i) => {
+      const src = ctx.createBufferSource(); src.buffer = bufs[i]; src.connect(ctx.destination);
+      src.start(when, c.at[1], c.at[2]); playing.push(src);
+      when += c.at[2] + (/[.!?]$/.test(c.t) ? 0.16 : 0);
+    });
+    await new Promise(done => { const t = setTimeout(done, (when - ctx.currentTime) * 1000 + 80); endSpeech = () => { clearTimeout(t); endSpeech = null; done(); }; });
+  } catch (e) { console.warn('Голос не загрузился', e); }
+  playing = [];
+}
+
+// ---------- Экран ----------
+function state(s, label) {
+  document.querySelectorAll('[data-s]').forEach(g => g.classList.toggle('on', g.dataset.s === s));
+  $('state').textContent = label || LABEL[s];
+  $('skip').hidden = s !== 'speak';
+}
+function line(who, text) {
+  const li = document.createElement('li'), b = document.createElement('b');
+  li.className = who === 'me' ? 'me' : ''; b.textContent = who === 'me' ? 'Вы' : 'Алина';
+  li.append(b, text); $('log').append(li); $('log').scrollTop = $('log').scrollHeight;
+}
+function chips(step) {
+  $('chips').replaceChildren(...CHIPS[step].map(t => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => type(t); return b;
+  }));
+}
+function show(r) {
+  for (const k of ['mark', 'size', 'delivery', 'name', 'phone', 'comment']) $('o-' + k).textContent = r.order[k] ?? '';
+  $('o-meters').textContent = r.order.meters ? r.order.meters.toLocaleString('ru-RU') + ' м' : '';
+  $('note').hidden = !r.order.comment;
+  $('total').hidden = !r.quote;
+  if (r.quote) $('total').textContent = r.quote.total.toLocaleString('ru-RU') + ' ₽';
+  $('api').hidden = !r.lead;
+  if (r.lead) {
+    $('json').textContent = JSON.stringify(r.lead, null, 2);
+    $('apistate').textContent = { sent: 'Отправлено в подключённую систему', failed: 'Система не приняла заявку, данные ниже', demo: 'Такие данные уйдут в вашу систему' }[r.leadStatus];
+  }
+  chips(r.step);
+}
+
+// ---------- Разговор: сервер или сама страница ----------
+async function post(path, data) {
+  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data || {}) });
+  const j = await r.json().catch(() => ({ error: 'Сервер не ответил, попробуйте ещё раз.' }));
+  if (!r.ok) throw Object.assign(new Error(j.error), { status: r.status });
+  return j;
+}
+const api = local ? {
+  async start() {
+    brain ??= { ...(await import('./engine.js')), ...(await import('./prompt.js')) };
+    this.s = brain.newSession('page');
+    return { id: 'page', llm: Boolean(hostModel), ...brain.greet(this.s) };
+  },
+  async turn(text) {
+    const s = this.s, was = s.done; let hint = null;
+    if (hostModel && !was && brain.unclear(s, text)) {
+      try { const sample = await hostModel.use('sample'); if (sample) hint = await sample.json(brain.llmPrompt(text, s), { modelTier: 'quick', cache: false }); }
+      catch (e) { console.warn('Модель не подключилась', e.code); }
+    }
+    const out = brain.turn(s, text, hint && typeof hint === 'object' ? hint : null);
+    if (s.done && !was && s.order.phone) { out.lead = brain.lead(s); out.leadStatus = 'demo'; }
+    return out;
+  },
+} : { start: () => post('/api/start'), turn: text => post('/api/turn', { id, text }) };
+
+async function reply(r, n) {
+  line('bot', r.text); show(r);
+  state('speak'); await speak(r.speech, n);
+  if (n !== call || !active) return;
+  if (r.done) return stop();
+  listen();
+}
+const NO_MIC = 'Микрофон здесь недоступен. Пишите или выбирайте реплики, Алина ответит голосом';
+// Разрешение на микрофон спрашиваем сразу по нажатию, пока Алина ещё молчит.
+function askMic() {
+  return new Promise(done => {
+    if (!Rec) return done(false);
+    const r = new Rec(); r.lang = 'ru-RU';
+    const t = setTimeout(() => done(false), 30000);
+    const end = v => { clearTimeout(t); done(v); };
+    r.onstart = () => { r.onend = () => end(true); r.abort(); setTimeout(() => end(true), 700); };
+    r.onerror = e => { if (e.error !== 'aborted') end(false); };
+    r.onend = () => end(false);
+    try { r.start(); } catch { end(false); }
+  });
+}
+function listen() {
+  if (!active) return;
+  if (!voiceIn) return state('wait');
+  const n = call; let final = '', failed = '';
+  rec = new Rec(); rec.lang = 'ru-RU'; rec.interimResults = true; rec.maxAlternatives = 1;
+  const mine = rec;
+  rec.onresult = e => {
+    let t = ''; for (const x of e.results) t += x[0].transcript + ' ';
+    final = t.trim(); state('listen', final || LABEL.listen);
+  };
+  rec.onerror = e => { failed = e.error; };
+  rec.onend = () => {
+    if (rec !== mine || n !== call || !active) return;
+    rec = null;
+    if (final) { quiet = 0; return send(final); }
+    if (['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported', 'network'].includes(failed)) { voiceIn = false; return state('wait', NO_MIC); }
+    if (++quiet >= 4) { voiceIn = false; return state('wait', 'Не слышу вас. Напишите или начните разговор заново'); }
+    setTimeout(async () => {
+      if (n !== call || !active || rec || busy) return;
+      if (quiet === 2) { line('bot', SILENCE); state('speak'); await speak([SILENCE], n); }
+      if (n === call && active && !rec && !busy) listen();
+    }, 250);
+  };
+  state('listen');
+  try { rec.start(); } catch { voiceIn = false; state('wait'); }
+}
+function hush() { const r = rec; rec = null; if (r) r.abort(); quietNow(); }
+async function send(text) {
+  if (busy) return;
+  busy = true; const n = call;
+  line('me', text); state('think');
+  let r;
+  try { r = await api.turn(text); }
+  catch (e) {
+    if (n === call) {
+      if (e.status === 410 || e.status === 429) stop(e.message);
+      else state('wait', e.message || 'Нет связи. Повторите реплику');
+    }
+  } finally { busy = false; }
+  if (r && n === call) reply(r, n);
+}
+async function start(first) {
+  const n = ++call; active = true; quiet = 0; id = null;
+  ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  $('call').textContent = 'Завершить'; $('call').classList.add('stop'); $('log').replaceChildren();
+  state('think', 'Соединяю');
+  loadIndex().then(all => pack(Object.values(all)[0][0])).catch(() => {});
+  try {
+    const mic = first ? false : askMic();
+    const r = await api.start();
+    if (n !== call) return;
+    id = r.id;
+    $('mode').textContent = hostModel ? 'Если Алина не узнала фразу, понять её помогает языковая модель, при первом таком вопросе она спросит разрешение. Цены и расчёт берутся только из каталога.'
+      : r.llm ? 'Свободную речь помогает понимать нейросеть, цены и расчёт берутся только из каталога.' : 'Сейчас включён режим сценария без нейросети. В пилоте свободные вопросы разбирает языковая модель.';
+    if (first) { line('bot', r.text); show(r); voiceIn = false; return send(first); }
+    if (Rec) state('think', 'Разрешите микрофон');
+    voiceIn = await mic;
+    if (n !== call) return;
+    await reply(r, n);
+    if (n === call && active && !voiceIn) state('wait', NO_MIC);
+  } catch (e) { if (n === call) stop(e.message || 'Нет связи. Попробуйте ещё раз'); }
+}
+function stop(label) {
+  call++; active = false; hush();
+  $('call').textContent = 'Начать разговор'; $('call').classList.remove('stop');
+  state('idle', typeof label === 'string' ? label : undefined);
+}
+function type(t) {
+  if (busy) return;
+  if (!active) return start(t);
+  if (!id) return;
+  call++; hush(); if (ctx) ctx.resume(); send(t);
+}
+$('call').onclick = () => (active ? stop() : start());
+$('skip').onclick = () => quietNow();
+$('form').onsubmit = e => { e.preventDefault(); const t = $('text').value.trim(); if (t && !busy) { $('text').value = ''; type(t); } };
+if (local) $('keep').textContent = 'Разговор остаётся в этой странице и пропадает, когда вы её закроете.';
+chips('mark');
+}
+</script>
+</body>
+</html>
